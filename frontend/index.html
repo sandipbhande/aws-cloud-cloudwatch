@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EC2 Alarm Reporting Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <h1>🚨 EC2 Server Monitor</h1>
+      <span id="connection-status" class="pill pill-unknown">Connecting…</span>
+    </header>
+
+    <section class="cards">
+      <div class="card">
+        <h2>CPU Usage</h2>
+        <p id="cpu-value" class="big-number">--%</p>
+        <p id="cpu-timestamp" class="muted">No data yet</p>
+      </div>
+
+      <div class="card">
+        <h2>Instance Status</h2>
+        <p id="instance-state" class="big-text">--</p>
+        <p id="instance-id" class="muted">--</p>
+      </div>
+
+      <div class="card">
+        <h2>Alarm Status</h2>
+        <p id="alarm-state" class="big-text">--</p>
+        <p id="alarm-reason" class="muted">--</p>
+      </div>
+
+      <div class="card">
+        <h2>Notifications (24h)</h2>
+        <p id="notifications-value" class="big-number">--</p>
+        <p class="muted">Delivered via SNS</p>
+      </div>
+    </section>
+
+    <section class="history">
+      <h2>Alarm History</h2>
+      <ul id="history-list">
+        <li class="muted">No history loaded yet</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
