@@ -333,3 +333,5 @@ AWS_SECRET_ACCESS_KEY=...
 **Important:** Never send your real `AWS_SECRET_ACCESS_KEY` here or upload it to GitHub. If you've already exposed a real secret key publicly, deactivate/delete it immediately and create a new one.
 
 If you're building a **Python Flask application that monitors EC2 CPU → CloudWatch → SNS**, I can also give you the **complete AWS setup + Python code + `.env` file** step by step.
+#   a w s - c l o u d w a t c h -  
+ 
