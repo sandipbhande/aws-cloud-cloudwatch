@@ -34,7 +34,9 @@ app.use(cors());
 app.get("/api/status", async (req, res) => {
   try {
     const now = new Date();
-    const fifteenMinAgo = new Date(now.getTime() - 15 * 60 * 1000);
+    const requestedHours = Number(req.query.range);
+    const rangeHours = [1, 6, 12, 24].includes(requestedHours) ? requestedHours : 1;
+    const rangeStart = new Date(now.getTime() - rangeHours * 60 * 60 * 1000);
 
     const [cpuData, instanceData, alarmData] = await Promise.all([
       cwClient.send(
@@ -42,7 +44,7 @@ app.get("/api/status", async (req, res) => {
           Namespace: "AWS/EC2",
           MetricName: "CPUUtilization",
           Dimensions: [{ Name: "InstanceId", Value: INSTANCE_ID }],
-          StartTime: fifteenMinAgo,
+          StartTime: rangeStart,
           EndTime: now,
           Period: 300,
           Statistics: ["Average"],
@@ -56,9 +58,10 @@ app.get("/api/status", async (req, res) => {
       ),
     ]);
 
-    const latestPoint = (cpuData.Datapoints || []).sort(
+    const cpuPoints = (cpuData.Datapoints || []).sort(
       (a, b) => new Date(b.Timestamp) - new Date(a.Timestamp)
-    )[0];
+    );
+    const latestPoint = cpuPoints[0];
 
     const instance =
       instanceData.Reservations?.[0]?.Instances?.[0] || null;
@@ -68,13 +71,25 @@ app.get("/api/status", async (req, res) => {
     res.json({
       instanceId: INSTANCE_ID,
       instanceState: instance?.State?.Name || "unknown",
+      region: REGION,
+      instanceType: instance?.InstanceType || null,
+      cpuCores: instance?.CpuOptions?.CoreCount ?? null,
+      architecture: instance?.Architecture || null,
+      launchTime: instance?.LaunchTime || null,
       cpu: latestPoint ? Math.round(latestPoint.Average * 10) / 10 : null,
       cpuTimestamp: latestPoint ? latestPoint.Timestamp : null,
+      rangeHours,
+      cpuHistory: cpuPoints.reverse().map((point) => ({
+        timestamp: point.Timestamp,
+        value: Math.round(point.Average * 10) / 10,
+      })),
       alarmName: ALARM_NAME,
       alarmState: alarm?.StateValue || "UNKNOWN",
       alarmReason: alarm?.StateReason || null,
       alarmUpdated: alarm?.StateUpdatedTimestamp || null,
       threshold: alarm?.Threshold ?? null,
+      alarmMetric: alarm?.MetricName || "CPUUtilization",
+      periodSeconds: alarm?.Period ?? null,
     });
   } catch (err) {
     console.error("GET /api/status failed:", err);
@@ -88,7 +103,7 @@ app.get("/api/history", async (req, res) => {
       new DescribeAlarmHistoryCommand({
         AlarmName: ALARM_NAME,
         HistoryItemType: "StateUpdate",
-        MaxRecords: 10,
+        MaxRecords: 100,
       })
     );
 
@@ -106,7 +121,7 @@ app.get("/api/history", async (req, res) => {
 
 app.get("/api/notifications", async (req, res) => {
   if (!SNS_TOPIC_ARN) {
-    return res.json({ delivered: null, note: "SNS_TOPIC_ARN not configured" });
+    return res.json({ delivered: null, topicName: null, note: "SNS_TOPIC_ARN not configured" });
   }
 
   try {
@@ -131,7 +146,7 @@ app.get("/api/notifications", async (req, res) => {
       0
     );
 
-    res.json({ delivered: total });
+    res.json({ delivered: total, topicName });
   } catch (err) {
     console.error("GET /api/notifications failed:", err);
     res.status(500).json({ error: err.message });

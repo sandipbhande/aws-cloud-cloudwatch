@@ -3,50 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EC2 Alarm Reporting Dashboard</title>
+  <meta name="theme-color" content="#101b35" />
+  <title>CloudWatch Monitor | EC2 Dashboard</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="dashboard">
-    <header>
-      <h1>🚨 EC2 Server Monitor</h1>
-      <span id="connection-status" class="pill pill-unknown">Connecting…</span>
-    </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="CloudWatch Monitor home">
+        <span class="brand-mark" aria-hidden="true">aws</span>
+        <span class="brand-copy"><strong>CloudWatch Monitor</strong><small>Alarm Reporting System</small></span>
+      </a>
 
-    <section class="cards">
-      <div class="card">
-        <h2>CPU Usage</h2>
-        <p id="cpu-value" class="big-number">--%</p>
-        <p id="cpu-timestamp" class="muted">No data yet</p>
+      <nav class="main-nav">
+        <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span>Dashboard</a>
+        <a class="nav-link" href="#metrics"><span class="nav-icon" aria-hidden="true">▥</span>Metrics</a>
+        <a class="nav-link" href="#alarms"><span class="nav-icon" aria-hidden="true">♧</span>Alarms</a>
+        <a class="nav-link" href="#sns-notifications"><span class="nav-icon" aria-hidden="true">✉</span>Notifications</a>
+        <a class="nav-link" href="#history"><span class="nav-icon" aria-hidden="true">▤</span>Reports</a>
+        <a class="nav-link" href="#connection-info"><span class="nav-icon" aria-hidden="true">⚙</span>Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="live-dot" id="system-status-dot" aria-hidden="true"></span>
+        <div><strong id="system-status-label">Connecting</strong><small>Auto-refresh: 30s</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">EC2 INSTANCE OVERVIEW</p>
+          <h1>Hello, Neha <span aria-hidden="true">👋</span></h1>
+          <p class="page-subtitle">Here’s the current status of your EC2 instance and CloudWatch alarms.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="notification-button" type="button" aria-label="Alarm notifications" title="Recent alarm events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg><i id="header-alert-count">0</i></button>
+          <div class="updated-label"><span class="clock-icon" aria-hidden="true">◷</span><span>Last updated<strong id="last-updated">Waiting for data</strong></span></div>
+          <button class="refresh-button" id="refresh-button" type="button"><span aria-hidden="true">⟳</span> Refresh</button>
+        </div>
+      </header>
+
+      <div class="connection-banner" id="connection-status" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span><span id="connection-label">Connecting to backend…</span>
       </div>
 
-      <div class="card">
-        <h2>Instance Status</h2>
-        <p id="instance-state" class="big-text">--</p>
-        <p id="instance-id" class="muted">--</p>
-      </div>
+      <section class="summary-grid" aria-label="Current metrics">
+        <article class="summary-card cpu-summary" id="metrics">
+          <div class="summary-heading"><span class="summary-icon amber" aria-hidden="true">▦</span><span>CPU Utilization</span></div>
+          <div class="summary-value-row"><strong class="summary-value" id="cpu-value">--%</strong><span class="status-badge badge-neutral" id="cpu-badge">Waiting</span></div>
+          <p class="summary-note" id="cpu-timestamp">No metric sample yet</p>
+        </article>
+        <article class="summary-card health-summary">
+          <div class="summary-heading"><span class="summary-icon amber" aria-hidden="true">♡</span><span>CPU Health Score</span></div>
+          <div class="summary-value-row"><strong class="summary-value" id="health-score">--</strong><span class="summary-denominator">/ 100</span><span class="status-badge badge-neutral" id="health-badge">Waiting</span></div>
+          <p class="summary-note">Derived as 100 − CPU utilization</p>
+        </article>
+        <article class="summary-card alarms-today-summary">
+          <div class="summary-heading"><span class="summary-icon red" aria-hidden="true">♧</span><span>Alarms Today</span></div>
+          <div class="summary-value-row"><strong class="summary-value" id="top-alarm-count">0</strong><span class="status-badge badge-neutral" id="today-alarm-badge">Clear</span></div>
+          <p class="summary-note" id="week-alarm-note">Based on recent CloudWatch history</p>
+        </article>
+        <article class="summary-card instance-summary">
+          <div class="summary-heading"><span class="summary-icon green" aria-hidden="true">▣</span><span>EC2 Instance</span></div>
+          <div class="summary-value-row"><strong class="summary-value compact" id="instance-state">--</strong><span class="status-badge badge-neutral" id="instance-badge">Unknown</span></div>
+          <p class="summary-note mono" id="instance-id">Instance ID unavailable</p>
+        </article>
+        <article class="summary-card notifications-summary" id="notifications">
+          <div class="summary-heading"><span class="summary-icon blue" aria-hidden="true">✉</span><span>Notifications Sent</span></div>
+          <div class="summary-value-row"><strong class="summary-value" id="notifications-value">--</strong></div>
+          <p class="summary-note">Delivered in the last 24 hours</p>
+        </article>
+      </section>
 
-      <div class="card">
-        <h2>Alarm Status</h2>
-        <p id="alarm-state" class="big-text">--</p>
-        <p id="alarm-reason" class="muted">--</p>
-      </div>
+      <section class="primary-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">PERFORMANCE</p><h2>CPU Utilization</h2><p class="panel-subtitle" id="chart-subtitle">Recent CloudWatch samples · last 1 hour</p></div>
+            <div class="range-selector" role="group" aria-label="Chart time range">
+              <button class="range-button active" type="button" data-range="1" aria-pressed="true">1H</button>
+              <button class="range-button" type="button" data-range="6" aria-pressed="false">6H</button>
+              <button class="range-button" type="button" data-range="12" aria-pressed="false">12H</button>
+              <button class="range-button" type="button" data-range="24" aria-pressed="false">24H</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="cpu-chart" viewBox="0 0 720 280" role="img" aria-label="CPU utilization for the last hour"></svg>
+            <p class="chart-empty" id="chart-empty">CPU metric samples will appear here.</p>
+          </div>
+          <div class="chart-legend"><span><i class="legend-line"></i>CPU Utilization</span><span><i class="legend-dash"></i>Alarm threshold</span></div>
+        </article>
 
-      <div class="card">
-        <h2>Notifications (24h)</h2>
-        <p id="notifications-value" class="big-number">--</p>
-        <p class="muted">Delivered via SNS</p>
-      </div>
-    </section>
+        <div class="side-stack">
+          <article class="panel detail-panel">
+            <div class="panel-heading compact-heading"><span class="panel-icon blue" aria-hidden="true">▣</span><h2>EC2 Instance Details</h2></div>
+            <dl class="detail-list">
+              <div><dt>Instance ID</dt><dd class="mono" id="detail-instance-id">--</dd></div>
+              <div><dt>Region</dt><dd id="detail-region">--</dd></div>
+              <div><dt>State</dt><dd id="detail-instance-state">--</dd></div>
+              <div><dt>Instance Type</dt><dd id="detail-instance-type">--</dd></div>
+              <div><dt>CPU Cores</dt><dd id="detail-cpu-cores">--</dd></div>
+              <div><dt>Architecture</dt><dd id="detail-architecture">--</dd></div>
+              <div><dt>Launch Time</dt><dd id="detail-launch-time">--</dd></div>
+              <div><dt>CPU Sample</dt><dd id="detail-cpu-time">No sample yet</dd></div>
+            </dl>
+          </article>
+          <article class="panel detail-panel" id="alarms">
+            <div class="panel-heading compact-heading"><span class="panel-icon red" aria-hidden="true">♧</span><h2>CloudWatch Alarm</h2></div>
+            <dl class="detail-list">
+              <div><dt>Alarm name</dt><dd id="alarm-name">--</dd></div>
+              <div><dt>Metric</dt><dd id="alarm-metric">CPUUtilization</dd></div>
+              <div><dt>Threshold</dt><dd id="threshold-value">--</dd></div>
+              <div><dt>Period</dt><dd id="alarm-period">--</dd></div>
+              <div><dt>State</dt><dd><span class="status-badge badge-neutral" id="detail-alarm-state">Unknown</span></dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
 
-    <section class="history">
-      <h2>Alarm History</h2>
-      <ul id="history-list">
-        <li class="muted">No history loaded yet</li>
-      </ul>
-    </section>
+      <section class="insights-layout" aria-label="CPU insights and notification information">
+        <div class="insight-cards">
+          <article class="panel mini-panel">
+            <div class="panel-heading compact-heading"><span class="panel-icon blue" aria-hidden="true">▦</span><h2>CPU Details</h2></div>
+            <dl class="mini-stats">
+              <div><dt>Current</dt><dd id="cpu-detail-current">--</dd></div>
+              <div><dt>Average</dt><dd id="cpu-average">--</dd></div>
+              <div><dt>Maximum</dt><dd id="cpu-maximum">--</dd></div>
+              <div><dt>Minimum</dt><dd id="cpu-minimum">--</dd></div>
+              <div><dt>Peak (range)</dt><dd><strong id="cpu-peak-value">--</strong><small id="cpu-peak-time">--</small></dd></div>
+            </dl>
+          </article>
+          <article class="panel mini-panel">
+            <div class="panel-heading compact-heading"><span class="panel-icon green" aria-hidden="true">⌁</span><h2>CPU Trend</h2></div>
+            <strong class="mini-highlight" id="cpu-trend">Waiting</strong>
+            <p class="mini-copy" id="trend-caption">Need more samples to calculate a trend.</p>
+          </article>
+          <article class="panel mini-panel">
+            <div class="panel-heading compact-heading"><span class="panel-icon blue" aria-hidden="true">◷</span><h2>Time Above Threshold</h2></div>
+            <strong class="mini-highlight" id="above-threshold-time">--</strong>
+            <p class="mini-copy" id="above-threshold-note">Estimated from 5-minute metric samples.</p>
+          </article>
+          <article class="panel mini-panel frequency-panel">
+            <div class="panel-heading compact-heading"><span class="panel-icon blue" aria-hidden="true">▦</span><h2>Alarm Frequency</h2></div>
+            <div class="frequency-counts"><strong><span id="alarms-today">0</span><small>Today</small></strong><strong><span id="alarms-week">0</span><small>This week</small></strong></div>
+            <div class="frequency-bars" id="frequency-bars" aria-label="Alarm state changes by day"></div>
+          </article>
+        </div>
+        <article class="panel sns-panel" id="sns-notifications">
+          <div class="panel-heading compact-heading"><span class="panel-icon blue" aria-hidden="true">✉</span><h2>SNS Notification</h2></div>
+          <dl class="detail-list">
+            <div><dt>Topic name</dt><dd id="sns-topic-name">--</dd></div>
+            <div><dt>Status</dt><dd><span class="sns-status-dot" id="sns-status-dot"></span><span id="sns-status">Checking…</span></dd></div>
+            <div><dt>Delivered (24h)</dt><dd id="detail-notifications">--</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="reports-grid" id="history">
+        <article class="panel report-panel recent-alarms-panel">
+          <div class="panel-heading report-heading"><h2><span class="panel-icon blue" aria-hidden="true">♧</span>Recent Alarms</h2><span class="count-chip" id="alarm-history-count">0 loaded</span></div>
+          <div class="table-scroll">
+            <table class="alarms-table">
+              <thead><tr><th>Time</th><th>CPU Usage</th><th>Status</th><th>Duration</th><th>Action</th></tr></thead>
+              <tbody id="history-list"><tr><td colspan="5" class="empty-row">No alarm history loaded yet.</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel report-panel incident-panel">
+          <div class="panel-heading report-heading"><h2><span class="panel-icon blue" aria-hidden="true">▤</span>Incident Report</h2><span class="status-badge badge-neutral" id="incident-state">Waiting</span></div>
+          <p class="incident-caption" id="incident-caption">Latest CloudWatch alarm snapshot</p>
+          <dl class="incident-details">
+            <div><dt>EC2 instance</dt><dd class="mono" id="incident-instance">--</dd></div>
+            <div><dt>Metric</dt><dd>CPUUtilization</dd></div>
+            <div><dt>Threshold</dt><dd id="incident-threshold">--</dd></div>
+            <div><dt>Latest CPU</dt><dd id="incident-cpu">--</dd></div>
+            <div><dt>Updated</dt><dd id="incident-updated">--</dd></div>
+          </dl>
+          <button class="download-button" id="download-report" type="button"><span aria-hidden="true">⇩</span> Download Report</button>
+        </article>
+
+        <div class="prediction-stack">
+        <article class="panel report-panel prediction-panel">
+          <div class="panel-heading report-heading"><h2><span class="panel-icon blue" aria-hidden="true">⌁</span>CPU Usage Prediction</h2><span class="beta-chip">Estimate</span></div>
+          <p class="prediction-copy" id="prediction-copy">A short-term estimate will appear when enough metric samples are available.</p>
+          <svg class="prediction-chart" id="prediction-chart" viewBox="0 0 360 150" role="img" aria-label="CPU trend estimate based on recent samples"></svg>
+          <div class="prediction-legend"><span><i class="legend-line"></i>Actual</span><span><i class="legend-predicted"></i>Trend estimate</span><span><i class="legend-dash"></i>Threshold</span></div>
+          <p class="prediction-disclaimer">Trend-based estimate only; not an AWS forecast.</p>
+        </article>
+        <article class="panel health-tip"><span class="tip-bulb" aria-hidden="true">✦</span><div><strong>Keep your instance healthy!</strong><p id="health-tip-copy">High CPU usage can affect performance and cost.</p></div></article>
+        </div>
+      </section>
+
+      <footer class="page-footer" id="connection-info">CloudWatch data is refreshed automatically. Values are provided by the configured backend.</footer>
+    </main>
   </div>
-
+  <dialog class="activity-dialog" id="activity-dialog">
+    <div class="dialog-content"><div class="panel-heading"><h2>Alarm event details</h2><button class="dialog-close" type="button" aria-label="Close">×</button></div><p class="dialog-time" id="dialog-time"></p><p class="dialog-summary" id="dialog-summary"></p></div>
+  </dialog>
   <script src="script.js"></script>
 </body>
 </html>

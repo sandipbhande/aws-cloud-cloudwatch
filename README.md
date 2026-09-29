@@ -226,8 +226,8 @@ These values come from different places in AWS. **You don't need to get all of t
 | `EC2_INSTANCE_ID=...`       | AWS Console → **EC2 → Instances → Instance ID**                                |
 | `CLOUDWATCH_ALARM_NAME=...` | AWS Console → **CloudWatch → Alarms → Alarm name**                             |
 | `SNS_TOPIC_ARN=...`         | AWS Console → **SNS → Topics → your topic → ARN**                              |
-| `AWS_ACCESS_KEY_ID=...`     | AWS Console → **IAM → Users → Security credentials → Access keys**             |
-| `AWS_SECRET_ACCESS_KEY=...` | Generated together with the access key; shown **only when the key is created** |
+| `AWS_ACCESS_KEY_ID=your-access-key-id`     | AWS Console → **IAM → Users → Security credentials → Access keys**             |
+| `AWS_SECRET_ACCESS_KEY=your-secret-access-key` | Generated together with the access key; shown **only when the key is created** |
 
 ### If you're using AWS Mumbai
 
@@ -239,8 +239,8 @@ AWS_REGION=ap-south-1
 EC2_INSTANCE_ID=i-xxxxxxxxxxxxxxxxx
 CLOUDWATCH_ALARM_NAME=high-cpu-alarm
 SNS_TOPIC_ARN=arn:aws:sns:ap-south-1:YOUR_ACCOUNT_ID:ec2-cpu-alerts
-AWS_ACCESS_KEY_ID=AKIAxxxxxxxxxxxxxxxx
-AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+AWS_ACCESS_KEY_ID=your-access-key-id
+AWS_SECRET_ACCESS_KEY=your-secret-access-key
 ```
 
 ### 1. Get EC2 Instance ID
@@ -326,8 +326,8 @@ Secret access key: ...
 Put them in:
 
 ```env
-AWS_ACCESS_KEY_ID=AKIA...
-AWS_SECRET_ACCESS_KEY=...
+AWS_ACCESS_KEY_ID=your-access-key-id
+AWS_SECRET_ACCESS_KEY=your-secret-access-key
 ```
 
 **Important:** Never send your real `AWS_SECRET_ACCESS_KEY` here or upload it to GitHub. If you've already exposed a real secret key publicly, deactivate/delete it immediately and create a new one.
